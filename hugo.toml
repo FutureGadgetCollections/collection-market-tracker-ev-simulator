@@ -1,0 +1,17 @@
+baseURL = "/"
+languageCode = "en-us"
+title = "Pack EV Simulator"
+theme = "ev"
+
+[params]
+  description = "Calculate pack expected value and simulate opening packs for TCG sets"
+
+  [params.gcs.data]
+    bucket = "collection-tracker-data"
+  [params.github.data]
+    repo = "FutureGadgetCollections/collection-market-tracker-data"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true

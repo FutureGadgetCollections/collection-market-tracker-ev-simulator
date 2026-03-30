@@ -1,0 +1,150 @@
+{{ define "main" }}
+
+<div class="row mb-4">
+  <div class="col">
+    <h1 class="h3 fw-bold mb-1"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Pack EV Simulator</h1>
+    <p class="text-muted mb-0">Select a set to see pack expected value and simulate opening packs. Prices from TCGPlayer — notable pulls only.</p>
+  </div>
+</div>
+
+<!-- Set selector -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-sm-4">
+        <label class="form-label fw-semibold">Game</label>
+        <select id="gameSelect" class="form-select">
+          <option value="">Loading...</option>
+        </select>
+      </div>
+      <div class="col-sm-5">
+        <label class="form-label fw-semibold">Set</label>
+        <select id="setSelect" class="form-select" disabled>
+          <option value="">Select a game first</option>
+        </select>
+      </div>
+      <div class="col-sm-3">
+        <span id="priceDate" class="text-muted small"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading / error state -->
+<div id="loadingState" class="text-center py-5">
+  <div class="spinner-border text-secondary" role="status"></div>
+  <p class="text-muted mt-2">Loading data...</p>
+</div>
+<div id="errorState" class="alert alert-danger d-none"></div>
+
+<!-- Content (hidden until set selected) -->
+<div id="evContent" class="d-none">
+
+  <!-- EV summary cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="card shadow-sm text-center h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Pack EV (notable pulls)</div>
+          <div id="summaryEV" class="fs-2 fw-bold text-success"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card shadow-sm text-center h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Hit Rate</div>
+          <div id="summaryHitRate" class="fs-2 fw-bold text-primary"></div>
+          <div class="text-muted small">packs with a notable pull</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card shadow-sm text-center h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Cards Tracked</div>
+          <div id="summaryCards" class="fs-2 fw-bold text-secondary"></div>
+          <div class="text-muted small">with current prices</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EV breakdown -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header fw-semibold">EV Breakdown by Rarity</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Rarity</th>
+            <th class="text-end">Pull Rate</th>
+            <th class="text-end">Cards Tracked</th>
+            <th class="text-end">Avg Price</th>
+            <th class="text-end">EV Contribution</th>
+          </tr>
+        </thead>
+        <tbody id="evBreakdownBody"></tbody>
+        <tfoot id="evBreakdownFoot" class="fw-bold table-light"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- Simulator -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header fw-semibold"><i class="bi bi-dice-5 me-2"></i>Pack Simulator</div>
+    <div class="card-body">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <button id="btn1Pack" class="btn btn-primary">
+          <i class="bi bi-1-circle me-1"></i>Open 1 Pack
+        </button>
+        <div class="input-group" style="width: 220px;">
+          <input id="multiPackCount" type="number" class="form-control" value="36" min="2" max="10000">
+          <button id="btnMultiPack" class="btn btn-outline-primary">Open Packs</button>
+        </div>
+        <button id="btnReset" class="btn btn-outline-secondary d-none">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Single pack result -->
+    <div id="singlePackResult" class="d-none border-top px-4 py-3">
+      <div class="fw-semibold mb-2">Pack Result</div>
+      <div id="singlePackContent"></div>
+    </div>
+
+    <!-- Multi-pack results -->
+    <div id="multiPackResult" class="d-none border-top px-4 py-3">
+      <div class="fw-semibold mb-2" id="multiPackTitle"></div>
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-sm-3 text-center">
+          <div class="text-muted small">Total Value</div>
+          <div id="mpTotalValue" class="fs-5 fw-bold text-success"></div>
+        </div>
+        <div class="col-6 col-sm-3 text-center">
+          <div class="text-muted small">Avg / Pack</div>
+          <div id="mpAvgPack" class="fs-5 fw-bold"></div>
+        </div>
+        <div class="col-6 col-sm-3 text-center">
+          <div class="text-muted small">Hit Rate</div>
+          <div id="mpHitRate" class="fs-5 fw-bold text-primary"></div>
+        </div>
+        <div class="col-6 col-sm-3 text-center">
+          <div class="text-muted small">Best Pull</div>
+          <div id="mpBestPull" class="fs-5 fw-bold text-warning"></div>
+        </div>
+      </div>
+      <div class="fw-semibold small mb-1">Rarity Hits</div>
+      <div id="mpRarityHits" class="d-flex flex-wrap gap-2 mb-3"></div>
+      <div id="mpCardList"></div>
+    </div>
+  </div>
+
+</div>
+
+{{ end }}
+
+{{ define "page-scripts" }}
+<script src="{{ "js/ev-simulator.js" | relURL }}"></script>
+{{ end }}
