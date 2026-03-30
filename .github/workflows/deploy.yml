@@ -30,7 +30,7 @@ jobs:
         run: hugo --minify
         env:
           HUGO_PARAMS_GCS_DATA_BUCKET: ${{ vars.GCS_DATA_BUCKET }}
-          HUGO_PARAMS_GITHUB_DATA_REPO: ${{ vars.GITHUB_DATA_REPO }}
+          HUGO_PARAMS_GITHUB_DATA_REPO: ${{ vars.DATA_REPO }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
